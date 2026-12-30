@@ -91,23 +91,24 @@ export async function resolveHoursRange(
 }
 
 // Range convention: clock-in must be >= startAt and < endAt when an end is set.
-// Active sessions are omitted from completed-hour totals until they are closed.
 //
 // Both range bounds go into the index so the scan limit applies to the range
 // being reported on rather than to everything after `startAt`, and hitting the
-// limit throws instead of quietly returning a short total — an under-reported
+// limit throws instead of quietly returning a short list — an under-reported
 // hour count is worse than a visible error in an hours-tracking app.
-export async function completedMsForRange(
+export async function sessionsInRange(
   ctx: QueryCtx,
   teamMemberId: Id<"teamMembers">,
   range: HoursRange,
-): Promise<number> {
+  order: "asc" | "desc" = "asc",
+): Promise<Doc<"clockSessions">[]> {
   const sessions = await ctx.db
     .query("clockSessions")
     .withIndex("by_teamMemberId_clockIn", (q) => {
       const scoped = q.eq("teamMemberId", teamMemberId).gte("clockIn", range.startAt)
       return range.endAt === undefined ? scoped : scoped.lt("clockIn", range.endAt)
     })
+    .order(order)
     .take(SESSION_SCAN_LIMIT)
 
   if (sessions.length === SESSION_SCAN_LIMIT) {
@@ -115,7 +116,16 @@ export async function completedMsForRange(
       `More than ${SESSION_SCAN_LIMIT} sessions in this range — narrow the reporting range`,
     )
   }
+  return sessions
+}
 
+// Active sessions are omitted from completed-hour totals until they are closed.
+export async function completedMsForRange(
+  ctx: QueryCtx,
+  teamMemberId: Id<"teamMembers">,
+  range: HoursRange,
+): Promise<number> {
+  const sessions = await sessionsInRange(ctx, teamMemberId, range)
   return sessions.reduce(
     (acc, s) =>
       sessionStatus(s) === "closed" && s.clockOut ? acc + (s.clockOut - s.clockIn) : acc,

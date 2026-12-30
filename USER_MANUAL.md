@@ -16,6 +16,7 @@ DeceptiveHours is the team's hour tracking system. It has two parts: a mentor-un
 6. [Managing Users](#6-managing-users)
 7. [Kiosks](#7-kiosks)
 8. [Getting Around the Mentor Area](#8-getting-around-the-mentor-area)
+9. [Asking Claude About Hours](#9-asking-claude-about-hours)
 
 ---
 
@@ -313,6 +314,31 @@ The mentor area has a left sidebar (a **☰** menu button on phones and tablets)
 The kiosk has a matching **Mentor dashboard →** link in the top-right of its header, so you aren't stranded there after opening it.
 
 The header on every mentor page has a **light / dark / system** theme switcher and your Clerk account button, which is where you manage your profile and sign out.
+
+---
+
+## 9. Asking Claude About Hours
+
+If you use Claude, you can connect it to DeceptiveHours and ask questions instead of building a report. This is for mentors only, and Claude can only look: it can't clock anyone in or out, or change anything.
+
+### Connecting
+
+1. Get the connector address from whoever runs the app. It ends in `/mcp`.
+2. In Claude's settings, add a custom connector and paste the address.
+3. Sign in with the same account you use for DeceptiveHours.
+
+### What to Ask
+
+- "Who has under 20 hours since January?"
+- "Who's clocked in right now? Did anyone forget to clock out?"
+- "What's the average for 9th graders this month?"
+- "Show me Sam's sessions last week."
+
+Without dates, Claude uses the reporting range saved on the Dashboard. As on the Dashboard, only completed sessions count.
+
+### Student Privacy
+
+Asking a question sends the names, grades and hours needed to answer it to Claude. Emails and Member IDs are never sent. Use an account your team is comfortable with, and be careful where you share the answers.
 
 ---
 

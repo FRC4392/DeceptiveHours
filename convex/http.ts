@@ -1,6 +1,7 @@
 import { httpRouter } from "convex/server"
 import { httpAction } from "./_generated/server"
 import { internal } from "./_generated/api"
+import { endpoint, notAllowed, protectedResource } from "./mcp"
 
 const http = httpRouter()
 
@@ -127,6 +128,16 @@ http.route({
 
     return json(200, { ok: true, ignored: true })
   }),
+})
+
+// Claude's way in: signed in with Clerk OAuth, mentors only. See mcp.ts.
+http.route({ path: "/mcp", method: "POST", handler: endpoint })
+http.route({ path: "/mcp", method: "GET", handler: notAllowed })
+http.route({ path: "/mcp", method: "DELETE", handler: notAllowed })
+http.route({
+  path: "/.well-known/oauth-protected-resource/mcp",
+  method: "GET",
+  handler: protectedResource,
 })
 
 export default http

@@ -41,7 +41,8 @@ change done. All three are currently clean.
 Clerk is the source of truth for accounts. Convex mirrors them into
 `teamMembers` and stores everything hours-related.
 
-- `convex/http.ts` — the only unauthenticated entry point. Clerk `user.created`
+- `convex/http.ts` — the only unauthenticated entry point (it also routes
+  `/mcp`, which checks its own token). Clerk `user.created`
   / `user.updated` / `user.deleted` webhooks, verified with a hand-rolled Svix
   HMAC check (timestamp skew ≤ 5 min, constant-time compare). It calls the
   internal mutations in `convex/auth.ts`.
@@ -69,6 +70,18 @@ Clerk is the source of truth for accounts. Convex mirrors them into
   - `convex/kiosk.test.ts` asserts a token is refused by the roster, dashboard,
     settings, member edits, session edits and device registration. Keep those
     assertions passing when adding functions.
+- **Claude's access (MCP).** Mentors connect Claude to `/mcp` (`convex/mcp.ts`)
+  through Clerk OAuth. Convex accepts that token on *every* public function, so
+  `getIdentity` in `convex/authz.ts` treats it as signed out except in the
+  functions listed in `convex/mcpAccess.ts`.
+  - Never call `ctx.auth.getUserIdentity()` directly; use `getIdentity` or the
+    helpers built on it. `convex/mcp.test.ts` checks this.
+  - List only internal queries that call `requireMentor` and return a reduced
+    shape. The public queries carry emails and Member IDs, and listing one lets
+    the token call it directly.
+  - Off unless the deployment sets `MCP_ENABLED=true`. The audience in
+    `convex/auth.config.ts` must match `resourceUrl` in `convex/mcp.ts`; it is
+    what keeps out tokens meant for DeceptiveProject, on the same Clerk instance.
 - Identity lookup order: provider-scoped `identity.tokenIdentifier` against the
   `by_authTokenIdentifier` index first, then a legacy `by_clerkUserId` fallback
   for rows created before `authTokenIdentifier` existed. Keep both paths until
@@ -220,7 +233,8 @@ command runs the Convex CLI under Netlify's Node, which `NODE_VERSION` in
 `^20.19 || >=22.12`. Bumping either dependency means re-checking that pin; a
 too-old Node fails the build before Vite is reached. Deploy
 previews run `bun run build` only — no Convex preview deployment. Convex env
-vars (`CLERK_JWT_ISSUER_DOMAIN`, `CLERK_SECRET_KEY`, `CLERK_WEBHOOK_SECRET`)
+vars (`CLERK_JWT_ISSUER_DOMAIN`, `CLERK_SECRET_KEY`, `CLERK_WEBHOOK_SECRET`, and
+`MCP_ENABLED` to switch on Claude's access)
 and Clerk webhook config are manual, per-deployment steps. Webhooks point at
 `.convex.site`, clients at `.convex.cloud`.
 
