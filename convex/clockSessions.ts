@@ -8,9 +8,9 @@ import {
   completedMsForRange,
   getConfiguredHoursRange,
   openSessionFor,
+  sessionsInRange,
   validateHoursRange,
 } from "./hours"
-import { SESSION_SCAN_LIMIT } from "./limits"
 
 const clockSessionDoc = v.object({
   _id: v.id("clockSessions"),
@@ -90,25 +90,7 @@ export const getForMember = query({
     await requireMentor(ctx)
     const range = startAt === undefined ? await getConfiguredHoursRange(ctx) : { startAt, endAt }
     validateHoursRange(range)
-    // Both bounds in the index, so the limit applies to the requested range.
-    // The previous version took the newest 500 from `startAt` and filtered the
-    // end in JS, which truncated the oldest rows while `completedMsForRange`
-    // truncated the newest — the same member could show two different totals.
-    const sessions = await ctx.db
-      .query("clockSessions")
-      .withIndex("by_teamMemberId_clockIn", (q) => {
-        const scoped = q.eq("teamMemberId", teamMemberId).gte("clockIn", range.startAt)
-        return range.endAt === undefined ? scoped : scoped.lt("clockIn", range.endAt)
-      })
-      .order("desc")
-      .take(SESSION_SCAN_LIMIT)
-
-    if (sessions.length === SESSION_SCAN_LIMIT) {
-      throw new ConvexError(
-        `More than ${SESSION_SCAN_LIMIT} sessions in this range — narrow the reporting range`,
-      )
-    }
-    return sessions
+    return sessionsInRange(ctx, teamMemberId, range, "desc")
   },
 })
 

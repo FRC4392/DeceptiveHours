@@ -1,10 +1,11 @@
 import {
   TEAM_TIME_ZONE,
   instantInTeamZone,
-  startOfDayInTeamZone,
-  zonedDateParts,
+  parseDateInput,
   zonedDateTimeParts,
 } from "@convex/timeZone"
+
+export { fromDateInput, fromDateInputExclusiveEnd, toDateInput } from "@convex/timeZone"
 
 // Clamped at zero: a negative duration (a clock-skewed device, or a legacy
 // future-dated session written before the server rejected them) would otherwise
@@ -48,11 +49,6 @@ export function formatDate(ts: number): string {
 
 const pad = (n: number) => String(n).padStart(2, "0")
 
-function parseDateInput(s: string) {
-  const [year, month, day] = s.split("-").map(Number)
-  return { year, month, day }
-}
-
 export function toDatetimeLocal(ts: number): string {
   const { year, month, day, hour, minute } = zonedDateTimeParts(ts)
   return `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}`
@@ -63,22 +59,4 @@ export function fromDatetimeLocal(s: string): number {
   const { year, month, day } = parseDateInput(date)
   const [hour, minute] = (time ?? "00:00").split(":").map(Number)
   return instantInTeamZone(year, month, day, hour, minute)
-}
-
-export function toDateInput(ts: number): string {
-  const { year, month, day } = zonedDateParts(ts)
-  return `${year}-${pad(month)}-${pad(day)}`
-}
-
-export function fromDateInput(s: string): number {
-  const { year, month, day } = parseDateInput(s)
-  return startOfDayInTeamZone(year, month, day)
-}
-
-// The UI's end date is inclusive while the stored range end is exclusive, so
-// this is midnight the following day. `Date.UTC` normalizes a day past the end
-// of the month, so no month/year rollover handling is needed here.
-export function fromDateInputExclusiveEnd(s: string): number {
-  const { year, month, day } = parseDateInput(s)
-  return startOfDayInTeamZone(year, month, day + 1)
 }

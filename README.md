@@ -11,6 +11,7 @@ Hour tracking app for Deceivers Robotics Team 4392. Members clock in and out via
 - **Student Metadata** — student start year and grade. Grades advance automatically each July 1 and become Alumni after grade 12.
 - **Member Detail** — view and edit member info, show a QR code with a one-click **Print** for badges, add/edit/delete sessions, apply a temporary reporting range, and export hours with daily and weekly summaries.
 - **QR Scanning** — kiosk supports camera-based QR code scanning with `jsQR`.
+- **Ask Claude** — mentors can connect Claude to a read-only endpoint and ask about hours in plain words. See [Asking Claude about hours](#asking-claude-about-hours).
 - **Light/dark/system theme** — theme switcher in the mentor header; the Clerk sign-in form is themed to match.
 
 ## Stack
@@ -246,7 +247,11 @@ convex/          Convex backend
   clerk.ts         Node actions: invite, remove, role change, full Clerk sync
   kiosk.ts         Kiosk device registration, listing, revoke, verify
   kioskAuth.ts     Device-token hashing and resolution
-  http.ts          Svix-verified Clerk webhook endpoint
+  http.ts          Svix-verified Clerk webhook endpoint, and the MCP routes
+  mcp.ts           The MCP endpoint Claude reads hours through, and its queries
+  mcpAccess.ts     The on/off switch and the list of what Claude may touch
+  mcpTools.ts      The questions Claude can ask
+  mcpFormat.ts     Names, dates and hours as Claude sees them
   users.ts         users.me + internal mentor assertion
   teamMembers.ts   Roster queries and mentor-only edits
   clockSessions.ts Clock in/out and session CRUD
@@ -293,7 +298,7 @@ verify Clerk tokens and make `ctx.auth.getUserIdentity()` work; this app does
 not use the legacy Convex Auth password sign-in flow.
 
 Every Convex query, mutation, and action in the app calls `requireMentor`
-(directly, or via `internal.users.assertMentor` from Node actions), with three
+(directly, or via `internal.users.assertMentor` from Node actions), with these
 documented exceptions:
 
 1. The five clock functions call `requireKioskOrMentor` and accept a kiosk
@@ -302,6 +307,9 @@ documented exceptions:
    tablet can be told it needs setting up. It returns only whether the token
    works and, if it does, that device's own name — never roster data.
 3. The Clerk webhook at `convex/http.ts`, verified by Svix signature.
+4. The MCP endpoint's sign-in metadata, which is public by design and names only
+   this deployment and Clerk. The endpoint itself needs a Claude token, and the
+   queries behind it call `requireMentor`.
 
 The two kiosk lookups deliberately return a reduced member shape without email
 or Clerk identifiers, because the tablet is a screen anyone can walk up to.
@@ -322,6 +330,55 @@ Role changes go through `api.clerk.updateUserRole`, which writes Clerk
 demote the caller, so a mentor cannot lock themselves out. Removing a user
 deletes the Clerk account and then the local row and its sessions in the same
 action, instead of relying on the `user.deleted` webhook to arrive.
+
+## Asking Claude about hours
+
+The backend has an [MCP](https://modelcontextprotocol.io) endpoint, so a mentor
+can ask Claude things like "who has under 20 hours this month?" and get an
+answer from live data. It only reads, and only for mentors.
+
+### Connecting
+
+In Claude, add a custom connector with the URL
+`https://<deployment-name>.convex.site/mcp` and sign in with your usual account.
+On a Team or Enterprise plan an Owner adds it first. In Claude Code:
+
+```bash
+claude mcp add --transport http deceptive-hours https://<deployment-name>.convex.site/mcp
+```
+
+then run `/mcp` and sign in.
+
+### Turning it on
+
+It is off until the deployment says otherwise (add `--prod` for production):
+
+```bash
+npx convex env set MCP_ENABLED true
+```
+
+Anything but `true` is off. Once per Clerk instance, under **OAuth applications
+→ Settings**:
+
+- **Publish CIMD support** on, so Claude can introduce itself. Client admission
+  has to be "Any compatible CIMD client" the first time each Claude app connects
+  (Claude Code and claude.ai count separately). After that, "Pre-registered and
+  previously connected clients" keeps new apps out.
+- **Include Audience** on. Without it every sign-in is refused.
+- Access tokens stay in **JWT** format.
+
+DeceptiveProject needs the same settings, so a Clerk instance the two apps share
+only needs them once. A token for one app does not work on the other.
+
+### What it can reach
+
+Claude sees names, student or mentor, grade, hours and session times. It never
+sees emails, Clerk IDs or Member IDs. Convex would accept Claude's token on any
+public function, so `getIdentity` in `convex/authz.ts` treats it as signed out
+everywhere except the two internal queries listed in `convex/mcpAccess.ts`.
+
+A token lasts up to a day. Changing someone's role from mentor, or removing
+them, cuts them off at once. To cut everyone off, set `MCP_ENABLED` to `false`.
 
 ## Reporting Ranges and Exports
 

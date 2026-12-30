@@ -100,3 +100,29 @@ export function instantInTeamZone(
   instant = target - zoneOffsetMs(instant)
   return instant
 }
+
+const pad = (n: number) => String(n).padStart(2, "0")
+
+/** Split a `YYYY-MM-DD` string, the form date inputs and the MCP tools use. */
+export function parseDateInput(s: string) {
+  const [year, month, day] = s.split("-").map(Number)
+  return { year, month, day }
+}
+
+export function toDateInput(ts: number): string {
+  const { year, month, day } = zonedDateParts(ts)
+  return `${year}-${pad(month)}-${pad(day)}`
+}
+
+export function fromDateInput(s: string): number {
+  const { year, month, day } = parseDateInput(s)
+  return startOfDayInTeamZone(year, month, day)
+}
+
+// The UI's end date is inclusive while the stored range end is exclusive, so
+// this is midnight the following day. `Date.UTC` normalizes a day past the end
+// of the month, so no month/year rollover handling is needed here.
+export function fromDateInputExclusiveEnd(s: string): number {
+  const { year, month, day } = parseDateInput(s)
+  return startOfDayInTeamZone(year, month, day + 1)
+}
