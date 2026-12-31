@@ -29,10 +29,16 @@ bun run build        # tsc -b && vite build
 ignores. It is now `tsc -b`, which honours the references and really does check
 `src`. Note that it does **not** typecheck `convex/` — that happens through the
 Convex CLI (`convex dev` / `convex deploy`), which uses `convex/tsconfig.json`.
-The Vitest run is the practical check on `convex/`.
+To check it without deploying, run
+`bunx tsc --noEmit -p convex`, as CI does.
 
 Always run `bun run test`, `bun run lint`, and `bun run build` before calling a
-change done. All three are currently clean.
+change done. All three are currently clean, and CI (`.github/workflows/ci.yml`)
+runs them on every pull request.
+
+Lint is type-aware and fails on warnings. An async handler passed to an event
+prop needs `void`, as in `onClick={() => void handleSave()}`, and must catch its
+own errors, because nothing else will.
 
 ## Architecture
 

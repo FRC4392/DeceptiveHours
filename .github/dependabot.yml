@@ -1,0 +1,56 @@
+# Opens pull requests to keep dependencies current. Security updates are
+# separate and are switched on in the repository settings.
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    ignore:
+      # typescript-eslint only supports TypeScript below 6.1. Remove this once
+      # it supports a newer one.
+      - dependency-name: typescript
+        versions: [">=6.1"]
+      # Follows the Node version in netlify.toml and CI, not the newest release.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    groups:
+      # Packages that only work together at matching versions. A package joins
+      # the first group it matches, so keep these above `minor-and-patch`.
+      react:
+        patterns:
+          - react
+          - react-dom
+          - "@types/react"
+          - "@types/react-dom"
+      eslint:
+        patterns:
+          - eslint
+          - "@eslint/*"
+          - eslint-plugin-*
+          - typescript-eslint
+      vite:
+        patterns:
+          - vite
+          - "@vitejs/*"
+          - vitest
+      # tailwind-merge has to match Tailwind's major version. A mismatch still
+      # installs, but merges classes wrongly.
+      tailwind:
+        patterns:
+          - tailwindcss
+          - "@tailwindcss/*"
+          - tailwind-merge
+      # Other major versions still get their own pull request.
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

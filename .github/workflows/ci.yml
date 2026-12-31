@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # Rulesets match required checks by job name, so renaming this job would
+  # leave pull requests waiting on a check that never reports.
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Same major version Netlify builds with (NODE_VERSION in netlify.toml).
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # From npm rather than oven-sh/setup-bun: the repository only allows
+      # GitHub's own actions.
+      - run: npm install -g bun@1.5.0
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      # `bun run build` type-checks src but not convex.
+      - run: bunx tsc --noEmit -p convex
+      - run: bun run test
+      - run: bun run build

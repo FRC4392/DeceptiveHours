@@ -8,7 +8,7 @@
     "dev:convex": "bunx convex dev",
     "dev:all": "concurrently --names vite,convex --prefix-colors blue,green \"bun run dev\" \"bun run dev:convex\"",
     "build": "tsc -b && vite build",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "typecheck": "tsc -b",
     "preview": "vite preview"

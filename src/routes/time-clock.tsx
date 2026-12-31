@@ -314,7 +314,7 @@ function MemberCard({
         <Button
           className="h-14 w-full gap-2 text-lg"
           variant={isClockIn ? "default" : "destructive"}
-          onClick={handleAction}
+          onClick={() => void handleAction()}
           disabled={acting}
         >
           {isClockIn ? <LogIn className="h-5 w-5" /> : <LogOut className="h-5 w-5" />}
