@@ -18,7 +18,7 @@ updates:
         update-types: ["version-update:semver-major"]
     groups:
       # Packages that only work together at matching versions. A package joins
-      # the first group it matches, so keep these above `minor-and-patch`.
+      # the group with the most specific matching pattern; order doesn't matter.
       react:
         patterns:
           - react
@@ -44,7 +44,10 @@ updates:
           - "@tailwindcss/*"
           - tailwind-merge
       # Other major versions still get their own pull request.
+      # The "*" matters: a group with no patterns outranks wildcards such as
+      # `@tailwindcss/*` and takes those packages from the groups above.
       minor-and-patch:
+        patterns: ["*"]
         update-types: [minor, patch]
 
   - package-ecosystem: github-actions
