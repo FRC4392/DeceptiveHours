@@ -178,7 +178,7 @@ export default function DashboardPage() {
             >
               Apply
             </Button>
-            <Button variant="outline" className="gap-2" onClick={saveGlobalRange} disabled={!rangeDraft}>
+            <Button variant="outline" className="gap-2" onClick={() => void saveGlobalRange()} disabled={!rangeDraft}>
               <Save className="h-4 w-4" />
               Save Default
             </Button>
@@ -329,7 +329,7 @@ export default function DashboardPage() {
                     // The row already looked clickable but only the name cell
                     // actually navigated. The name stays a real link so
                     // keyboard and screen-reader users still get one.
-                    onClick={() => navigate(`/members/${member._id}`)}
+                    onClick={() => void navigate(`/members/${member._id}`)}
                   >
                     <TableCell>
                       <Link
@@ -440,7 +440,7 @@ function ClockInCard({
         variant="outline"
         size="sm"
         className="shrink-0"
-        onClick={handleClockOut}
+        onClick={() => void handleClockOut()}
         disabled={clockingOut}
       >
         {clockingOut ? "…" : "Clock out"}

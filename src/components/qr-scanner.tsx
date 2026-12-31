@@ -71,7 +71,7 @@ export function QrScanner({ onScan, onClose }: Props) {
       rafId = requestAnimationFrame(tick)
     }
 
-    start()
+    void start()
     return () => {
       active = false
       cancelAnimationFrame(rafId)

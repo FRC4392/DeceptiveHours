@@ -160,8 +160,10 @@ export default function MemberDetailPage() {
     )
   }
 
-  const completedSessions = sessions.filter((s) => s.clockOut)
-  const totalRangeMs = completedSessions.reduce((acc, s) => acc + (s.clockOut! - s.clockIn), 0)
+  const completedSessions = sessions.flatMap((s) =>
+    s.clockOut ? [{ ...s, clockOut: s.clockOut }] : [],
+  )
+  const totalRangeMs = completedSessions.reduce((acc, s) => acc + (s.clockOut - s.clockIn), 0)
 
   function openAddSession() {
     const now = Date.now()
@@ -307,7 +309,7 @@ export default function MemberDetailPage() {
     const daily = new Map<string, number>()
     const weekly = new Map<string, number>()
     for (const session of completedSessions) {
-      const duration = session.clockOut! - session.clockIn
+      const duration = session.clockOut - session.clockIn
       const day = toDateInput(session.clockIn)
       const week = weekLabel(session.clockIn)
       daily.set(day, (daily.get(day) ?? 0) + duration)
@@ -327,8 +329,8 @@ export default function MemberDetailPage() {
       ...completedSessions.map((session) => [
         formatDate(session.clockIn),
         formatDateTime(session.clockIn),
-        formatDateTime(session.clockOut!),
-        formatTotalHours(session.clockOut! - session.clockIn),
+        formatDateTime(session.clockOut),
+        formatTotalHours(session.clockOut - session.clockIn),
       ]),
       [],
       ["Daily Summary"],
@@ -608,7 +610,7 @@ export default function MemberDetailPage() {
                             variant="outline"
                             size="sm"
                             className="h-8"
-                            onClick={() => handleClockOut()}
+                            onClick={() => void handleClockOut()}
                             disabled={clockingOut}
                           >
                             {clockingOut ? "…" : "Clock out"}
@@ -649,7 +651,7 @@ export default function MemberDetailPage() {
             <DialogTitle>Edit Member</DialogTitle>
           </DialogHeader>
           {memberForm && (
-            <form onSubmit={handleSaveMember} className="space-y-4">
+            <form onSubmit={(e) => void handleSaveMember(e)} className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
                   <Label>First Name</Label>
@@ -772,7 +774,7 @@ export default function MemberDetailPage() {
               {editingSessionId ? "Edit Session" : "Add Session"}
             </DialogTitle>
           </DialogHeader>
-          <form onSubmit={handleSaveSession} className="space-y-4">
+          <form onSubmit={(e) => void handleSaveSession(e)} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="clockIn">Clock In</Label>
               <Input
@@ -831,7 +833,9 @@ export default function MemberDetailPage() {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={() => deleteSessionId && handleDeleteSession(deleteSessionId)}
+              onClick={() => {
+                if (deleteSessionId) void handleDeleteSession(deleteSessionId)
+              }}
             >
               Delete
             </AlertDialogAction>

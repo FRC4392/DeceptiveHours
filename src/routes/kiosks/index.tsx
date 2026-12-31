@@ -71,7 +71,7 @@ export default function KiosksPage() {
       toast.success(`${trimmed} is now a kiosk — signing out of this device`)
       // Replace history so Back cannot return to the mentor area.
       await signOut({ redirectUrl: "/clock" })
-      navigate("/clock", { replace: true })
+      void navigate("/clock", { replace: true })
     } catch (err) {
       toast.error(errorMessage(err, "Failed to set up this kiosk"))
       setRegistering(false)
@@ -121,7 +121,7 @@ export default function KiosksPage() {
               that token; the old one keeps working until you remove it below.
             </p>
           )}
-          <form onSubmit={handleSetUpThisDevice} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <form onSubmit={(e) => void handleSetUpThisDevice(e)} className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="flex-1 space-y-2">
               <Label htmlFor="kiosk-name">Kiosk name</Label>
               <Input
@@ -220,7 +220,7 @@ export default function KiosksPage() {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={handleRevoke}
+              onClick={() => void handleRevoke()}
               disabled={revoking}
             >
               {revoking ? "Removing…" : "Remove kiosk"}

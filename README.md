@@ -111,7 +111,7 @@ The included `setup.sh` helper wraps `bun install` plus `bun run dev:all`; use
 | `bun run dev:all` | Both of the above, concurrently |
 | `bun run build` | `tsc -b` then `vite build` |
 | `bun run typecheck` | `tsc -b` (honours the project references; `tsc --noEmit` would check nothing) |
-| `bun run lint` | ESLint over the repo |
+| `bun run lint` | ESLint over the repo, with type-aware rules; warnings fail |
 | `bun run test` | Vitest (`convex/**/*.test.ts` and the pure helpers in `src/lib/**/*.test.ts`) |
 | `bun run preview` | Serve the production build locally |
 
@@ -141,6 +141,13 @@ Invitations created this way carry the person's name in `publicMetadata` but no
 `role`, so they sync in as **students**. Promote mentors afterwards in Clerk by
 setting `publicMetadata.role` to `"mentor"`, or invite them individually from
 `/users`.
+
+### Checks on pull requests
+
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, a type check of
+`convex/`, the tests and the build on every pull request and every push to
+`main`. Dependabot opens weekly pull requests for dependency updates, set up in
+`.github/dependabot.yml`.
 
 ## Deployment
 

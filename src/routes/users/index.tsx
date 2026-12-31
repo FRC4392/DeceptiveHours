@@ -215,7 +215,7 @@ export default function UsersPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" onClick={handleSyncUsers} disabled={syncing} className="gap-2">
+          <Button variant="outline" onClick={() => void handleSyncUsers()} disabled={syncing} className="gap-2">
             <RefreshCw className={`h-4 w-4 ${syncing ? "animate-spin" : ""}`} />
             {syncing ? "Syncing…" : "Sync Clerk"}
           </Button>
@@ -326,7 +326,7 @@ export default function UsersPage() {
           <DialogHeader>
             <DialogTitle>Invite User</DialogTitle>
           </DialogHeader>
-          <form onSubmit={handleInvite} className="space-y-4">
+          <form onSubmit={(e) => void handleInvite(e)} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="invite-email">Email</Label>
               <Input
@@ -340,7 +340,7 @@ export default function UsersPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="invite-role">Role</Label>
-              <Select value={role} onValueChange={(v) => v && setRole(v as Role)}>
+              <Select value={role} onValueChange={(v) => v && setRole(v)}>
                 <SelectTrigger id="invite-role">
                   <SelectValue />
                 </SelectTrigger>
@@ -373,7 +373,7 @@ export default function UsersPage() {
             variant="ghost"
             size="sm"
             className="gap-2"
-            onClick={refreshInvitations}
+            onClick={() => void refreshInvitations()}
             disabled={loadingInvitations}
           >
             <RefreshCw className={`h-4 w-4 ${loadingInvitations ? "animate-spin" : ""}`} />
@@ -422,7 +422,7 @@ export default function UsersPage() {
                       size="sm"
                       className="h-8 text-destructive hover:text-destructive"
                       disabled={revokingId === invitation.id}
-                      onClick={() => handleRevoke(invitation.id, invitation.email)}
+                      onClick={() => void handleRevoke(invitation.id, invitation.email)}
                     >
                       {revokingId === invitation.id ? "…" : "Revoke"}
                     </Button>
@@ -451,7 +451,7 @@ export default function UsersPage() {
             <AlertDialogCancel>Keep them</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={handlePrune}
+              onClick={() => void handlePrune()}
               disabled={pruning}
             >
               {pruning ? "Removing…" : "Remove records"}
@@ -478,7 +478,7 @@ export default function UsersPage() {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={handleRemove}
+              onClick={() => void handleRemove()}
               disabled={removing}
             >
               {removing ? "Removing…" : "Remove"}
